@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISKCLONE v1.3.0 — 기술 스택 및 아키텍처 문서</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --primary: #0284c7;
+        --green: #059669;
+        --amber: #d97706;
+        --purple: #7c3aed;
+        --red: #dc2626;
+        --code-bg: #f1f5f9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header {
+      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(167,139,250,0.14));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+    }
+    .badge.green { color: var(--green); }
+    .badge.amber { color: var(--amber); }
+    .badge.purple { color: var(--purple); }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    nav.tabs button {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover { color: var(--text); border-color: var(--primary); }
+    nav.tabs button.active {
+      background: var(--primary);
+      color: #0b1120;
+      border-color: var(--primary);
+    }
+    section.panel { display: none; }
+    section.panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .kpi { font-size: 24px; font-weight: 700; color: var(--primary); margin: 4px 0 6px; }
+    .kpi.green { color: var(--green); }
+    .kpi.amber { color: var(--amber); }
+    .kpi.purple { color: var(--purple); }
+    h2 { font-size: 20px; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; color: var(--text); font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--primary);
+    }
+    .layer-box {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+    .layer-box.ui { border-color: var(--purple); }
+    .layer-box.biz { border-color: var(--primary); }
+    .layer-box.core { border-color: var(--green); }
+    .layer-title { font-weight: 700; font-size: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      flex: 1 1 200px;
+    }
+    .chip strong { display: block; font-size: 13.5px; margin-bottom: 4px; color: var(--text); }
+    .chip span { font-size: 12.5px; color: var(--muted); }
+    .arrow { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 0 10px; }
+    .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .step-num { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .step-card h4 { margin: 0 0 6px; font-size: 14px; }
+    .step-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">Go 1.24</span>
+        <span class="badge green">Zero External Dependencies</span>
+        <span class="badge purple">3-Layer Architecture (UI · Biz · Core)</span>
+        <span class="badge amber">Windows · Linux · macOS</span>
+      </div>
+      <h1>DISKCLONE v1.3.0 — 기술 스택 및 아키텍처 문서</h1>
+      <p class="subtitle">HDD-to-HDD 정밀 복제, 바이트 단위 장애 복구 이어쓰기, STOP/START 제어, SHA-256 전수 검증 시스템</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="active" data-tab="overview">1. 기술 스택 요약</button>
+      <button data-tab="architecture">2. Core / Business 분리 구조</button>
+      <button data-tab="resilience">3. 장애 복구 및 I/O 안전 설계</button>
+      <button data-tab="build">4. 빌드 및 배포 산출물</button>
+    </nav>
+
+    <!-- Tab 1: Overview -->
+    <section id="tab-overview" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h3>언어 및 런타임</h3>
+          <div class="kpi">Go 1.24</div>
+          <p><code>CGO_ENABLED=0</code> 정적 바이너리 컴파일로 런타임 의존성 없이 2.6MB 단일 실행파일 배포</p>
+        </div>
+        <div class="card">
+          <h3>외부 의존성</h3>
+          <div class="kpi green">0개 (Stdlib Only)</div>
+          <p>표준 라이브러리 + 네이티브 OS Syscall/Win32 API만 사용해 폐쇄망·오프라인 환경 완벽 대응</p>
+        </div>
+        <div class="card">
+          <h3>계층 분리 상태</h3>
+          <div class="kpi purple">역방향 의존성 0건</div>
+          <p><code>internal/core/*</code>(인프라) ↔ <code>internal/biz/*</code>(비즈니스 정책) ↔ <code>internal/ui/tui</code>(표현 계층) 단방향 분리</p>
+        </div>
+        <div class="card">
+          <h3>무결성 검증</h3>
+          <div class="kpi amber">100% SHA-256</div>
+          <p>소스·대상 2개 물리 HDD 병렬 스트리밍 해싱 및 1 MiB 꼬리 블록 체크포인트 검증</p>
+        </div>
+      </div>
+
+      <h2>상세 기술 스택 매트릭스</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">영역</th>
+            <th style="width:28%">적용 기술</th>
+            <th>역할 및 채택 사유</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Core Language</strong></td>
+            <td>Go 1.24 (<code>go1.24.3</code>)</td>
+            <td>강력한 I/O 표준 라이브러리, Goroutine/Channel 기반 경량 동시성, 단일 명령 크로스 컴파일</td>
+          </tr>
+          <tr>
+            <td><strong>Linux OS API</strong></td>
+            <td><code>/proc/mounts</code>, <code>syscall.Statfs</code>, <code>termios ioctl</code>, <code>fsync</code></td>
+            <td>마운트된 HDD/볼륨 자동 탐색, 여유 공간 조회, 엔터 없는 단일 키 입력(STOP/START), 디렉터리 메타데이터 동기화</td>
+          </tr>
+          <tr>
+            <td><strong>Windows OS API</strong></td>
+            <td><code>kernel32.dll</code> (<code>GetLogicalDrives</code>, <code>GetDiskFreeSpaceExW</code>, <code>SetConsoleMode</code>, <code>ReadConsoleInputW</code>)</td>
+            <td>드라이브 문자 및 볼륨 라벨 조회, 260자 초과 긴 경로(<code>\\?\</code>) 자동 처리, Windows 10/11 ANSI VT100 렌더링 및 실시간 키 제어</td>
+          </tr>
+          <tr>
+            <td><strong>영속성 / 복구</strong></td>
+            <td>Append-Only WAL (<code>manifest.jsonl</code>) + Atomic JSON (<code>inprogress.json</code>)</td>
+            <td>임시 파일 기록 → <code>fsync</code> → 원자적 <code>rename</code> 패턴으로 정전·강제 종료 시에도 데이터 손실 없이 중단 지점 재개</td>
+          </tr>
+          <tr>
+            <td><strong>무결성 검증</strong></td>
+            <td><code>crypto/sha256</code> + 2-Goroutine Parallel Hashing</td>
+            <td>복사 완료 후 캐시를 믿지 않고 소스와 대상 양쪽 디스크에서 실제 바이트를 병렬로 읽어 1비트 손상까지 탐지</td>
+          </tr>
+          <tr>
+            <td><strong>테스트 / QA</strong></td>
+            <td><code>go test -race</code> (단위 + 통합 테스트 9종)</td>
+            <td>데이터 레이스 탐지, 경로 무한재귀 차단, STOP→START 정지/재개, 강제종료 바이트 복구, FIFO 특수파일 방어 검증</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Tab 2: Architecture -->
+    <section id="tab-architecture" class="panel">
+      <h2>3계층 아키텍처 (단방향 의존성: Presentation → Business → Core)</h2>
+
+      <div class="layer-box ui">
+        <div class="layer-title">
+          <span>3. 표현 / 진입 계층 (Presentation &amp; Entrypoint Layer)</span>
+          <span class="badge purple">cmd/diskclone · internal/ui/tui</span>
+        </div>
+        <div class="chips">
+          <div class="chip">
+            <strong>cmd/diskclone/main.go</strong>
+            <span>CLI 플래그 파싱, OS 시그널(SIGINT/SIGTERM) 처리, <code>biz/job</code> 호출 및 종료 코드 반환</span>
+          </div>
+          <div class="chip">
+            <strong>internal/ui/tui</strong>
+            <span>대화형 드라이브/폴더 선택기, 200ms 갱신 ANSI 진행률 대시보드, 키 입력 → Controller 전달</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">▼ 비즈니스 서비스 및 도메인 모델만 호출 ▼</div>
+
+      <div class="layer-box biz">
+        <div class="layer-title">
+          <span>2. 비즈니스 로직 계층 (Business Logic Layer)</span>
+          <span class="badge">internal/biz/*</span>
+        </div>
+        <div class="chips">
+          <div class="chip">
+            <strong>biz/job (Service)</strong>
+            <span>전체 작업 오케스트레이션: 경로검증 → 잠금 → 스캔 → 공간점검 → 복제 → 검증 → 리포트 저장</span>
+          </div>
+          <div class="chip">
+            <strong>biz/scanner</strong>
+            <span>동일경로/하위폴더 무한재귀 차단, 시스템/패턴 제외 정책, FIFO/장치 스킵, 잔여 필요 공간 산정</span>
+          </div>
+          <div class="chip">
+            <strong>biz/cloner</strong>
+            <span>파일 건너뛰기 정책, 2단계 바이트 이어쓰기 복구, 지수 백오프 재시도, ENOSPC 자동 일시정지 정책</span>
+          </div>
+          <div class="chip">
+            <strong>biz/verifier</strong>
+            <span>4-Way 구조 비교 + 100% SHA-256 해시 대조 규칙, 한국어 판정 메시지 및 리포트 본문 생성</span>
+          </div>
+          <div class="chip">
+            <strong>biz/model</strong>
+            <span><code>Config</code>, <code>ScanPlan</code>, <code>CloneResult</code>, <code>VerifyReport</code>, 5초 이동평균 속도/ETA 트래커</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">▼ 저수준 인프라 프리미티브만 호출 (Core → Biz 역방향 의존성 0건) ▼</div>
+
+      <div class="layer-box core">
+        <div class="layer-title">
+          <span>1. 코어 계층 (Core Infrastructure Layer)</span>
+          <span class="badge green">internal/core/*</span>
+        </div>
+        <div class="chips">
+          <div class="chip">
+            <strong>core/sysinfo</strong>
+            <span>OS 드라이브/용량 API, Windows <code>\\?\</code> 긴 경로, <code>SyncDir</code>, PID 잠금 파일, 오류 분류</span>
+          </div>
+          <div class="chip">
+            <strong>core/ioops</strong>
+            <span>타임아웃 I/O 래퍼, 병렬 SHA-256 해싱, 1 MiB 꼬리 블록 대조, 원자적 파일 교체/JSON 쓰기</span>
+          </div>
+          <div class="chip">
+            <strong>core/checkpoint</strong>
+            <span><code>manifest.jsonl</code> WAL(끝줄 손상 허용) 및 <code>inprogress.json</code> / <code>job_state.json</code> 저장소</span>
+          </div>
+          <div class="chip">
+            <strong>core/controller</strong>
+            <span>채널 브로드캐스트 기반 STOP/START 일시정지 게이트 및 누적 정지 시간 추적</span>
+          </div>
+          <div class="chip">
+            <strong>core/logger</strong>
+            <span>대상 폴더 <code>diskclone.log</code> 실시간 동기화 로거, 링버퍼, <code>diskclone_report.txt</code> 저장</span>
+          </div>
+          <div class="chip">
+            <strong>core/term</strong>
+            <span>Linux Termios / Windows Console API Raw 키보드 입력 및 VT100 활성화 드라이버</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Resilience -->
+    <section id="tab-resilience" class="panel">
+      <h2>원자적 파일 복제 및 2단계 바이트 이어쓰기 파이프라인</h2>
+      <div class="flow-steps">
+        <div class="step-card">
+          <div class="step-num">STEP 01</div>
+          <h4>사전 안전 점검</h4>
+          <p>경로 무한재귀 차단, PID <code>.lock</code> 중복실행 방지, 이어쓰기 반영 잔여 용량 점검</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 02</div>
+          <h4>이어쓰기 지점 복구</h4>
+          <p>완료 파일 WAL 건너뛰기 · <code>.part</code> 파일은 꼬리 1 MiB SHA-256 대조 후 정확한 오프셋 재개</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 03</div>
+          <h4>4 MiB 순차 복제</h4>
+          <p>30초 I/O 타임아웃 감시, 일시 오류 최대 5회 지수 백오프 재시도, 16 MiB마다 <code>fsync</code> 체크포인트</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 04</div>
+          <h4>원자적 최종 반영</h4>
+          <p>최종 <code>fsync</code> → <code>os.Rename(.part → 본파일)</code> → 타임스탬프/권한 복원 → 디렉터리 <code>fsync</code></p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 05</div>
+          <h4>SHA-256 전수 검증</h4>
+          <p>소스·대상 2개 HDD 병렬 읽기로 누락·추가·크기·1비트 손상 대조 및 리포트 저장</p>
+        </div>
+      </div>
+
+      <h2>I/O 오류 예방 매트릭스</h2>
+      <table>
+        <thead>
+          <tr><th>발생 가능한 장애 / 오류</th><th>예방 및 자동 복구 동작</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>갑작스러운 정전 / 강제종료</td><td><code>.part</code> 끝부분 손상 바이트를 안전 경계로 잘라내고 1 MiB 블록 대조 후 중단 위치부터 이어쓰기</td></tr>
+          <tr><td>배드섹터 / USB·SATA 일시 끊김</td><td>30초 I/O 워치독으로 행(Hang) 방지 → 파일 핸들 재연결 → 0.5s~8s 지수 백오프 최대 5회 재시도</td></tr>
+          <tr><td>복사 중 대상 디스크 용량 부족 (<code>ENOSPC</code>)</td><td>체크포인트 저장 후 자동 <code>STOP</code> 일시정지 → 공간 확보 후 <code>[S]</code>로 손실 없이 이어서 복제</td></tr>
+          <tr><td>Windows 260자 경로 제한 (<code>MAX_PATH</code>)</td><td>240자 이상 경로에 <code>\\?\</code> 및 UNC 확장 접두사 자동 적용</td></tr>
+          <tr><td>심볼릭 링크 순환 / FIFO 파이프 무한 대기</td><td>링크 비추적(<code>Lstat</code>) 복제 및 FIFO·소켓·장치 파일 자동 탐지·제외</td></tr>
+          <tr><td>읽기 전용 폴더 권한 오류</td><td>복제 중 <code>0755</code>로 생성 후 파일 복사 완료 시 하위→상위 순으로 원본 권한/수정시각 복원</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Tab 4: Build -->
+    <section id="tab-build" class="panel">
+      <h2>크로스 플랫폼 빌드 및 배포 산출물 (<code>dist/</code>)</h2>
+      <table>
+        <thead>
+          <tr><th>산출물 파일</th><th>대상 OS / 아키텍처</th><th>용도</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>diskclone-windows-amd64.exe</code></td><td>Windows 64-bit</td><td>Windows 단독 실행파일 (설치 불필요)</td></tr>
+          <tr><td><code>run_diskclone.bat</code></td><td>Windows CMD/PowerShell</td><td>UTF-8 코드페이지 자동 설정 + 더블클릭 실행 런처</td></tr>
+          <tr><td><code>diskclone-v1.0.0-windows-amd64.zip</code></td><td>Windows 배포 패키지</td><td>실행파일 + 배치 런처 + 매뉴얼 통합 ZIP</td></tr>
+          <tr><td><code>diskclone-linux-amd64</code> / <code>arm64</code></td><td>Linux x86_64 / ARM64</td><td>Linux 정적 단독 실행파일</td></tr>
+          <tr><td><code>run_diskclone.sh</code></td><td>Linux / macOS</td><td>OS·아키텍처 자동 감지 실행 쉘 스크립트</td></tr>
+          <tr><td><code>diskclone-v1.0.0-linux-amd64.tar.gz</code></td><td>Linux 배포 패키지</td><td>실행파일 + 쉘 런처 + 매뉴얼 통합 아카이브</td></tr>
+          <tr><td><code>diskclone-darwin-arm64</code></td><td>macOS Apple Silicon</td><td>macOS 정적 단독 실행파일</td></tr>
+          <tr><td><code>SHA256SUMS.txt</code></td><td>전체 공통</td><td>배포 바이너리 변조 확인용 SHA-256 체크섬</td></tr>
+        </tbody>
+      </table>
+      <div class="card">
+        <h3>재빌드 명령</h3>
+        <p>프로젝트 루트에서 <code>./build.sh</code>를 실행하면 <code>go build -trimpath -ldflags="-s -w"</code> 옵션으로 모든 타깃 실행파일과 압축 배포 패키지가 자동 갱신됩니다.</p>
+      </div>
+    </section>
+
+    <footer>
+      DISKCLONE v1.0.0 Technical Stack &amp; Architecture Documentation — Pure Go 1.24 (Zero External Dependencies)
+    </footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('nav.tabs button');
+    const panels = document.querySelectorAll('section.panel');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

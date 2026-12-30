@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISKCLONE v1.3.0 — 최종 산출물 보고서</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #0b1220; --border: #334155;
+      --text: #e2e8f0; --muted: #94a3b8; --primary: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --purple: #a78bfa; --red: #f87171; --code-bg: #0b1120;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+        --text: #0f172a; --muted: #475569; --primary: #0284c7; --green: #059669;
+        --amber: #d97706; --purple: #7c3aed; --red: #dc2626; --code-bg: #f1f5f9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; max-width: 1260px; margin: 0 auto; gap: 24px; padding: 24px 20px 64px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+    aside { position: sticky; top: 20px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    aside h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    aside a { display: block; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
+    aside a:hover { background: var(--surface-2); color: var(--primary); }
+    .doc-links { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .doc-links a { font-size: 12.5px; color: var(--primary); }
+    header.hero { background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(52,211,153,0.14)); border: 1px solid var(--border); border-radius: 16px; padding: 28px 30px; margin-bottom: 24px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--primary); }
+    .badge.green { color: var(--green); }
+    .badge.amber { color: var(--amber); }
+    .badge.purple { color: var(--purple); }
+    h1 { margin: 0 0 8px; font-size: 27px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 14px; margin: 0; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 26px; margin-bottom: 20px; }
+    h2 { margin: 0 0 14px; font-size: 19px; border-left: 4px solid var(--primary); padding-left: 12px; }
+    h3 { margin: 18px 0 10px; font-size: 15.5px; color: var(--primary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .kpi .val.green { color: var(--green); }
+    .kpi .val.amber { color: var(--amber); }
+    .kpi .val.purple { color: var(--purple); }
+    .kpi .desc { font-size: 12.5px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: var(--primary); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; color: var(--text); }
+    .tag-ok { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(52,211,153,0.16); color: var(--green); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .box h4 { margin: 0 0 6px; font-size: 14.5px; }
+    .box p, .box li { margin: 0; font-size: 13.5px; color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; }
+    footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 24px; }
+    @media print { aside { display: none; } .layout { grid-template-columns: 1fr; } body { background: #fff; color: #000; } section { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h3>목차 (Contents)</h3>
+      <a href="#sec-def">1. 개발 정의</a>
+      <a href="#sec-bg">2. 개발 배경 및 문제 의식</a>
+      <a href="#sec-obj">3. 개발 목적 및 목표</a>
+      <a href="#sec-req">4. 요구사항 및 버전 이력</a>
+      <a href="#sec-tree">5. 프로젝트 디렉터리 구조</a>
+      <a href="#sec-stack">6. 기술 스택 및 3계층 구조</a>
+      <a href="#sec-qa">7. 품질 검증 및 테스트 결과</a>
+      <a href="#sec-dist">8. 최종 배포 산출물</a>
+      <div class="doc-links">
+        <h3>연계 문서</h3>
+        <a href="USER_MANUAL.html">📘 사용자 매뉴얼 (HTML)</a>
+        <a href="OPERATOR_MANUAL.html">🛠️ 운영자 매뉴얼 (HTML)</a>
+        <a href="TECH_STACK.html">⚙️ 기술 스택 상세 (HTML)</a>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="badges">
+          <span class="badge">DISKCLONE v1.3.0</span>
+          <span class="badge green">Go 1.24 · Zero Dependencies</span>
+          <span class="badge purple">3-Layer Architecture (UI · Biz · Core)</span>
+          <span class="badge amber">Windows · Linux · macOS</span>
+        </div>
+        <h1>DISKCLONE 최종 산출물 보고서</h1>
+        <p class="meta">HDD-to-HDD 대용량 정밀 복제 · 바이트 단위 장애 복구 이어쓰기 · STOP/START 제어 · 100% SHA-256 검증 · JSON 다중 백업 솔루션 · 작성일: 2026-12-30</p>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">최종 릴리스</div><div class="val">v1.3.0</div><div class="desc">단일 실행파일 (~2.9 MB)</div></div>
+        <div class="kpi"><div class="label">외부 의존성</div><div class="val green">0개</div><div class="desc">Go 표준 라이브러리 전용</div></div>
+        <div class="kpi"><div class="label">자동화 테스트</div><div class="val purple">14 / 14 PASS</div><div class="desc"><code>go test -race</code> 레이스 0건</div></div>
+        <div class="kpi"><div class="label">계층 분리</div><div class="val amber">역방향 의존 0건</div><div class="desc">UI → Biz → Core 단방향</div></div>
+      </div>
+
+      <section id="sec-def">
+        <h2>1. 개발 정의 (Project Definition)</h2>
+        <p><strong>DISKCLONE</strong>은 기계식 하드디스크(HDD) 간 대용량 데이터 마이그레이션 및 다중 폴더 백업을 안전하게 수행하기 위해 개발된 <strong>크로스 플랫폼 단독 실행형(Zero-Dependency) 디스크·폴더 복제 및 무결성 검증 프로그램</strong>입니다.</p>
+        <p>단순 파일 복사를 넘어 실시간 진행률 시각화, 실행 중 <code>STOP ↔ START</code> 일시정지·재개, 정전·강제 종료 시 바이트 단위 이어쓰기 및 스캔 캐시 재사용, 대상 폴더 실시간 로깅, 복사 완료 후 <strong>100% SHA-256 전수 정밀 검증</strong>, <strong>JSON 다중 폴더 일괄 백업</strong> 기능을 단일 실행파일로 통합 제공합니다.</p>
+      </section>
+
+      <section id="sec-bg">
+        <h2>2. 개발 배경 및 문제 의식 (Background)</h2>
+        <div class="grid-2">
+          <div class="box"><h4>중단 시 이어쓰기 불가</h4><p>수백 GB~수 TB HDD 복제 중 정전·재부팅·케이블 분리가 발생하면 일반 Copy &amp; Paste는 처음부터 다시 복사해야 하며 진행 내역이 소실됩니다.</p></div>
+          <div class="box"><h4>침묵 손상(Silent Corruption) 미탐지</h4><p>노후 HDD 배드섹터나 인터페이스 오류로 1비트 손상이 생겨도 단순 복사는 정상으로 처리하므로 복사 후 독립적인 SHA-256 해시 대조가 필수입니다.</p></div>
+          <div class="box"><h4>대량 소용량 파일·폴더 병목</h4><p>30만 폴더·100만 파일 규모에서 사전 폴더 일괄 생성이나 파일당 과도한 <code>fsync</code>·메타데이터 재조회는 수 시간의 지연을 유발합니다.</p></div>
+          <div class="box"><h4>OS 오류 및 다중 작업 제어 한계</h4><p>Windows 260자 경로 제한(<code>MAX_PATH</code>), <code>found.000</code> 접근 거부, 공간 부족(<code>ENOSPC</code>), 실행 중 일시정지 및 다중 폴더 자동화가 미흡합니다.</p></div>
+        </div>
+      </section>
+
+      <section id="sec-obj">
+        <h2>3. 개발 목적 및 핵심 목표 (Objectives)</h2>
+        <table>
+          <thead><tr><th style="width:20%">목표 영역</th><th>핵심 달성 내용</th></tr></thead>
+          <tbody>
+            <tr><td><strong>데이터 무결성</strong></td><td>복사 후 캐시를 신뢰하지 않고 소스·대상 두 HDD를 병렬로 직접 읽어 구조·크기·링크·<strong>SHA-256 해시 100% 대조</strong></td></tr>
+            <tr><td><strong>장애 복구 내성</strong></td><td>완료 파일 WAL(<code>manifest.jsonl</code>), 바이트 체크포인트(<code>inprogress.json</code> + 1 MiB 꼬리 대조), <strong>스캔 캐시(<code>scan_plan.json.gz</code>)</strong>로 1~2초 내 재개</td></tr>
+            <tr><td><strong>I/O 오류 예방</strong></td><td>30초 타임아웃 워치독, 지수 백오프 5회 재시도, <code>ENOSPC</code> 자동 STOP, <code>\\?\</code> 긴 경로, 무한재귀 차단, PID 잠금, FIFO/시스템 폴더 제외</td></tr>
+            <tr><td><strong>사용자·운영 편의</strong></td><td>대화형 드라이브 선택, 실시간 TUI 대시보드, 키보드 STOP/START, JSON 다중 폴더 배치(<code>--config</code>), 종료코드 자동화 연동</td></tr>
+            <tr><td><strong>배포성·유지보수성</strong></td><td>Core/Business/UI 3계층 단방향 분리, 런타임 없는 단독 실행파일, Windows/Linux 로컬 설치 스크립트 및 MD/HTML 문서 완비</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-req">
+        <h2>4. 요구사항 추적 매트릭스 및 버전 이력</h2>
+        <table>
+          <thead><tr><th style="width:6%">No</th><th style="width:34%">요구사항</th><th>구현 모듈 및 메커니즘</th><th style="width:10%">상태</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>HDD-to-HDD 및 폴더/드라이브 지정</td><td><code>core/sysinfo</code>(Win32/Linux 볼륨 조회), <code>ui/tui.PromptPaths</code>, <code>--src</code>/<code>--dst</code></td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>2</td><td>복제 진행률 실시간 표기</td><td><code>biz/model.StatsTracker</code>(5초 이동평균 속도·ETA), <code>ui/tui.Dashboard</code></td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>3</td><td>복제 중 STOP ↔ START 제어</td><td><code>core/controller</code>(채널 게이트), <code>core/term</code>(<code>S</code>/<code>Space</code>/<code>P</code>/<code>R</code> Raw 입력)</td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>4</td><td>대상 폴더 로그 및 리포트 기록</td><td><code>core/logger</code> → <code>diskclone.log</code> 실시간 동기화 + <code>diskclone_report.txt</code></td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>5</td><td>갑작스러운 중단 시 이어쓰기</td><td><code>core/checkpoint</code>(WAL + Atomic JSON) + <code>biz/cloner</code>(2단계 바이트 복구)</td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>6</td><td>복사 후 비교 검증 및 이상 유무 판정</td><td><code>biz/verifier</code>(4-Way + 병렬 SHA-256), 종료코드 <code>0</code>(정상) / <code>2</code>(이상)</td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>7</td><td>I/O 오류 철저 예방</td><td><code>core/ioops</code>(30초 워치독·원자적 교체), <code>biz/scanner</code>(무한재귀/FIFO 차단), <code>ENOSPC</code> 자동 STOP</td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>8</td><td>실행파일·쉘 수준 배포 산출물</td><td><code>build.sh</code>, <code>dist/</code>(Win <code>.exe</code>/<code>.bat</code>/<code>.zip</code>, Linux/macOS <code>.sh</code>/<code>.tar.gz</code>)</td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>9</td><td>Core / Business 로직 분리</td><td><code>internal/core/*</code> vs <code>internal/biz/*</code> vs <code>internal/ui/*</code> 단방향 3계층</td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>10</td><td>대량 폴더/파일 최적화 + 스캔 캐시</td><td>온디맨드 폴더 생성, 4 MiB 단일 버퍼, WAL 배치 플러시, <code>de.Info()</code>, <code>scan_plan.json.gz</code></td><td><span class="tag-ok">완료</span></td></tr>
+            <tr><td>11</td><td>JSON 다중 소스/대상 폴더 지정</td><td><code>biz/model/batch.go</code>, <code>biz/job/batch.go</code> (<code>--config</code>, UTF-8 BOM, 통합 리포트)</td><td><span class="tag-ok">완료</span></td></tr>
+          </tbody>
+        </table>
+        <h3>버전 릴리스 히스토리</h3>
+        <ul>
+          <li><strong>v1.0.0</strong>: 초기 HDD 복제·STOP/START·바이트 이어쓰기·SHA-256 검증·크로스 플랫폼 빌드</li>
+          <li><strong>v1.0.x</strong>: <code>core</code> / <code>biz</code> / <code>ui</code> 3계층 분리 리팩토링 및 기술 스택·사용 가이드 문서화</li>
+          <li><strong>v1.1.0</strong>: 실전 95만 파일·30만 폴더 HDD 병목 해소(온디맨드 폴더 생성, 버퍼 재사용, WAL 배치 플러시, <code>de.Info()</code>, <code>found.NNN</code> 제외)</li>
+          <li><strong>v1.2.0</strong>: gzip 스캔 결과 캐시(<code>scan_plan.json.gz</code>) 자동 재사용, <code>--rescan</code>/<code>--reuse-scan</code>, RAM 기반 즉시 용량 점검</li>
+          <li><strong>v1.3.0</strong>: JSON 다중 작업 일괄 실행(<code>--config</code>, <code>--init-config</code>), 로컬 설치 스크립트, 최종 산출물·사용자/운영자 매뉴얼(MD·HTML) 완비</li>
+        </ul>
+      </section>
+
+      <section id="sec-tree">
+        <h2>5. 프로젝트 디렉터리 구조</h2>
+        <pre>diskclone/
+├── go.mod                              # Go 1.24 모듈 (외부 의존성 0개)
+├── build.sh                            # 크로스 플랫폼 빌드 및 배포 패키징 스크립트
+├── README.md                           # 프로젝트 개요 안내
+├── cmd/diskclone/main.go               # [Entrypoint] CLI 플래그 파싱, 시그널 처리, 단일/JSON 배치 진입
+├── internal/
+│   ├── core/                           # [Core 계층] OS·I/O·영속성·제어·터미널 인프라 (역방향 의존 0건)
+│   │   ├── sysinfo/                    # 드라이브/여유공간 API, \\?\ 긴 경로, SyncDir, PID 잠금, 단위 포맷터
+│   │   ├── ioops/                      # 30초 타임아웃 I/O, 병렬 SHA-256, 1 MiB 꼬리 대조, 원자적 교체/JSON 쓰기
+│   │   ├── checkpoint/                 # manifest.jsonl 배치 WAL, inprogress/job_state JSON, scan_plan.json.gz
+│   │   ├── controller/                 # 채널 브로드캐스트 STOP/START 일시정지 게이트
+│   │   ├── logger/                     # 대상 폴더 diskclone.log 실시간 로거, 링버퍼, 리포트 저장
+│   │   └── term/                       # Linux Termios / Win32 Console Raw 키보드·VT100 드라이버
+│   ├── biz/                            # [Business Logic 계층] 도메인 모델·정책·작업 오케스트레이션
+│   │   ├── model/                      # types.go, stats.go, batch.go (JSON 다중 설정 파서·통합 리포트)
+│   │   ├── scanner/                    # 경로 무한재귀 차단, 제외 정책, de.Info() 스캔, RAM 용량 점검
+│   │   ├── cloner/                     # 온디맨드 폴더 생성, 2단계 바이트 이어쓰기, 재시도·ENOSPC 정책
+│   │   ├── verifier/                   # 4-Way 비교 + 병렬 SHA-256 검증 규칙 및 판정
+│   │   └── job/                        # service.go (단일 작업), batch.go (JSON 다중 작업), 통합 테스트 10종
+│   └── ui/tui/tui.go                   # [Presentation 계층] 대화형 드라이브 선택기 및 ANSI TUI 대시보드
+├── scripts/
+│   ├── run_diskclone.sh / .bat         # OS별 간편 실행 런처
+│   ├── jobs.sample.json                # JSON 다중 백업 샘플 설정 파일
+│   └── setup_local_linux.sh / setup_local_windows.ps1 / .bat  # 로컬 환경 설치·테스트·빌드 스크립트
+├── docs/
+│   ├── FINAL_DELIVERABLE.md / .html    # 최종 산출물 보고서
+│   ├── USER_MANUAL.md / .html          # 사용자 매뉴얼
+│   ├── OPERATOR_MANUAL.md / .html      # 운영자 매뉴얼
+│   └── TECH_STACK.md / .html           # 기술 스택 및 아키텍처 명세
+├── dist/                               # 빌드된 OS별 실행파일 및 바이너리 배포 패키지
+└── release/                            # 로컬 배포용 전체 개발 소스 압축본 (.zip, .tar.gz)</pre>
+      </section>
+
+      <section id="sec-stack">
+        <h2>6. 기술 스택 및 3계층 아키텍처</h2>
+        <table>
+          <thead><tr><th style="width:20%">구분</th><th style="width:30%">채택 기술</th><th>역할 및 채택 이유</th></tr></thead>
+          <tbody>
+            <tr><td><strong>언어 / 빌드</strong></td><td>Go 1.24 (<code>CGO_ENABLED=0</code>)</td><td>단일 정적 바이너리 크로스 컴파일, Goroutine 기반 동시성, 높은 순차 I/O 효율</td></tr>
+            <tr><td><strong>외부 의존성</strong></td><td>0개 (표준 라이브러리 전용)</td><td>오프라인/폐쇄망 빌드, 공급망 보안, ~2.9 MB 경량 배포</td></tr>
+            <tr><td><strong>OS 네이티브 API</strong></td><td>Linux <code>syscall</code> · Win32 <code>kernel32.dll</code></td><td>드라이브/여유공간 탐색, 260자 초과 긴 경로, 엔터 없는 단일 키 제어(STOP/START)</td></tr>
+            <tr><td><strong>무결성 / 압축</strong></td><td><code>crypto/sha256</code> · <code>compress/gzip</code></td><td>듀얼 HDD 병렬 SHA-256 검증, 1 MiB 꼬리 대조, 스캔 캐시 압축 저장</td></tr>
+            <tr><td><strong>영속성 / 복구</strong></td><td>WAL(<code>manifest.jsonl</code>) · Atomic JSON</td><td>임시파일 → <code>fsync</code> → 원자적 <code>rename</code>으로 정전 시 무손실 복구</td></tr>
+            <tr><td><strong>계층 아키텍처</strong></td><td>Presentation → Business → Core</td><td><code>internal/core/*</code>의 역방향 의존성 0건 유지로 UI 교체 및 테스트 용이성 확보</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-qa">
+        <h2>7. 품질 검증 및 테스트 결과</h2>
+        <p><code>go test -v -race ./...</code> 실행 결과 <strong>14/14 전체 통과 (데이터 레이스 0건)</strong> 및 Linux/Windows 크로스 빌드, CLI 단일/JSON 배치 스모크 테스트를 모두 통과했습니다.</p>
+        <table>
+          <thead><tr><th>영역</th><th>자동화 테스트 항목</th><th style="width:12%">결과</th></tr></thead>
+          <tbody>
+            <tr><td><code>core/sysinfo</code></td><td>내부 메타 필터링, PID 잠금 파일 충돌 방어 및 해제 (2종)</td><td><span class="tag-ok">PASS</span></td></tr>
+            <tr><td><code>biz/scanner</code></td><td>동일/하위경로 무한재귀 차단, <code>$RECYCLE.BIN</code>·<code>found.000</code>·패턴 제외 (2종)</td><td><span class="tag-ok">PASS</span></td></tr>
+            <tr><td><code>biz/job</code> (단일)</td><td>전체 복제+SHA-256, STOP→START, 강제종료 바이트 복구, 1비트 변조 탐지, FIFO 방어, 500 소용량파일+빈폴더, 스캔 캐시 재사용/재스캔 (7종)</td><td><span class="tag-ok">PASS</span></td></tr>
+            <tr><td><code>biz/job</code> (배치)</td><td>Windows UTF-8 BOM 파싱+CLI 오버라이드, 다중 폴더 통합 리포트, 개별 작업 실패 격리 (3종)</td><td><span class="tag-ok">PASS</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-dist">
+        <h2>8. 최종 배포 산출물 구성</h2>
+        <table>
+          <thead><tr><th style="width:24%">산출물 종류</th><th style="width:36%">파일 경로</th><th>용도</th></tr></thead>
+          <tbody>
+            <tr><td><strong>로컬 배포 소스 압축</strong></td><td><code>release/diskclone-v1.3.0-source.zip</code><br><code>release/diskclone-v1.3.0-source.tar.gz</code></td><td>개발 소스 전체 + 테스트 + 설치 스크립트 + 모든 MD/HTML 문서</td></tr>
+            <tr><td><strong>로컬 설치 스크립트</strong></td><td><code>scripts/setup_local_linux.sh</code><br><code>scripts/setup_local_windows.ps1</code> / <code>.bat</code></td><td>사전 요구사항(Go 1.24+) 점검/설치, 테스트, 바이너리 빌드 자동화</td></tr>
+            <tr><td><strong>실행 바이너리 패키지</strong></td><td><code>dist/diskclone-v1.3.0-windows-amd64.zip</code><br><code>dist/diskclone-v1.3.0-linux-amd64.tar.gz</code></td><td>별도 설치 없이 복사 즉시 실행 가능한 배포판</td></tr>
+            <tr><td><strong>문서 산출물 (MD/HTML)</strong></td><td><code>docs/FINAL_DELIVERABLE.*</code>, <code>USER_MANUAL.*</code>,<br><code>OPERATOR_MANUAL.*</code>, <code>TECH_STACK.*</code></td><td>최종 보고서, 사용자 매뉴얼, 운영자 매뉴얼, 기술 스택 명세</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>DISKCLONE v1.3.0 Final Deliverable Report — Offline-Ready Standalone HTML</footer>
+    </main>
+  </div>
+</body>
+</html>

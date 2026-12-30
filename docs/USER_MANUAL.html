@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISKCLONE v1.3.0 — 사용자 매뉴얼</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #0b1220; --border: #334155;
+      --text: #e2e8f0; --muted: #94a3b8; --primary: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --red: #f87171; --code-bg: #0b1120;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+        --text: #0f172a; --muted: #475569; --primary: #0284c7; --green: #059669;
+        --amber: #d97706; --red: #dc2626; --code-bg: #f1f5f9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.68; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; max-width: 1220px; margin: 0 auto; gap: 24px; padding: 24px 20px 64px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+    aside { position: sticky; top: 20px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    aside h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; color: var(--muted); }
+    aside a { display: block; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
+    aside a:hover { background: var(--surface-2); color: var(--primary); }
+    .doc-links { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .doc-links a { font-size: 12.5px; color: var(--primary); }
+    header.hero { background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(52,211,153,0.14)); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .meta { margin: 0; color: var(--muted); font-size: 14px; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 26px; margin-bottom: 18px; }
+    h2 { margin: 0 0 14px; font-size: 19px; border-left: 4px solid var(--green); padding-left: 12px; }
+    h3 { margin: 16px 0 8px; font-size: 15px; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: var(--primary); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; }
+    kbd { display: inline-block; padding: 2px 7px; font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; color: var(--amber); }
+    .tip { background: rgba(56,189,248,0.10); border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin: 12px 0; }
+    .warn { background: rgba(251,191,36,0.10); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin: 12px 0; }
+    .ok-box { background: rgba(52,211,153,0.10); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin: 10px 0; font-family: ui-monospace, monospace; }
+    .err-box { background: rgba(248,113,113,0.10); border-left: 4px solid var(--red); padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin: 10px 0; font-family: ui-monospace, monospace; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 700; margin-bottom: 4px; color: var(--primary); }
+    .faq-a { font-size: 13.5px; color: var(--muted); margin: 0; }
+    footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 24px; }
+    @media print { aside { display: none; } .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h3>사용자 매뉴얼 목차</h3>
+      <a href="#u-prep">1. 시작 전 준비</a>
+      <a href="#u-interactive">2. 대화형 간편 실행</a>
+      <a href="#u-cli">3. 단일 폴더/드라이브 복제</a>
+      <a href="#u-json">4. JSON 다중 폴더 일괄 복제</a>
+      <a href="#u-keys">5. STOP ↔ START 키 제어</a>
+      <a href="#u-resume">6. 중단 후 이어쓰기 &amp; 캐시</a>
+      <a href="#u-verify">7. 검증 결과 및 로그 확인</a>
+      <a href="#u-faq">8. 자주 묻는 질문 (FAQ)</a>
+      <div class="doc-links">
+        <h3>연계 문서</h3>
+        <a href="FINAL_DELIVERABLE.html">📄 최종 산출물 보고서</a>
+        <a href="OPERATOR_MANUAL.html">🛠️ 운영자 매뉴얼</a>
+        <a href="TECH_STACK.html">⚙️ 기술 스택 문서</a>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <h1>📘 DISKCLONE 사용자 매뉴얼 (v1.3.0)</h1>
+        <p class="meta">일반 사용자를 위한 HDD·폴더 정밀 복제, STOP/START 제어, 이어쓰기, SHA-256 검증 및 JSON 다중 백업 안내</p>
+      </header>
+
+      <section id="u-prep">
+        <h2>1. 시작하기 전 준비</h2>
+        <p>별도 프로그램(Python, Java 등) 설치 없이 OS에 맞는 배포 파일 압축만 풀면 바로 실행할 수 있습니다.</p>
+        <table>
+          <thead><tr><th>운영체제</th><th>배포 패키지</th><th>실행 방법</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Windows (64-bit)</strong></td><td><code>diskclone-v1.3.0-windows-amd64.zip</code></td><td><code>run_diskclone.bat</code> 더블클릭 또는 <code>diskclone-windows-amd64.exe</code></td></tr>
+            <tr><td><strong>Linux (x86_64)</strong></td><td><code>diskclone-v1.3.0-linux-amd64.tar.gz</code></td><td><code>./run_diskclone.sh</code> 또는 <code>./diskclone-linux-amd64</code></td></tr>
+            <tr><td><strong>macOS (Apple Silicon)</strong></td><td><code>diskclone-darwin-arm64</code></td><td><code>./run_diskclone.sh</code> 또는 <code>./diskclone-darwin-arm64</code></td></tr>
+          </tbody>
+        </table>
+        <div class="tip"><strong>Linux/macOS 최초 1회 권한 부여:</strong> <code>chmod +x run_diskclone.sh diskclone-linux-amd64</code></div>
+      </section>
+
+      <section id="u-interactive">
+        <h2>2. 가장 쉬운 실행 방법 (대화형 드라이브 선택)</h2>
+        <p>옵션 없이 실행하면 PC에 연결된 드라이브 목록을 자동으로 보여줍니다. 번호나 경로를 입력하고 엔터만 누르면 됩니다.</p>
+        <pre>[감지된 드라이브 / 볼륨 목록]
+  [1] C:\                (OS, NTFS)        전체: 476.00 GB  | 여유: 120.50 GB
+  [2] D:\                (DATA_HDD, NTFS)  전체: 3.64 TB    | 여유: 1.12 TB
+  [3] E:\                (NEW_HDD, NTFS)   전체: 3.64 TB    | 여유: 3.63 TB
+
+소스(원본) 폴더 또는 드라이브: 2
+대상(복사본) 폴더 또는 드라이브: E:\HomeHDD.Backup</pre>
+      </section>
+
+      <section id="u-cli">
+        <h2>3. 명령줄(CLI)로 단일 드라이브·폴더 복제</h2>
+        <h3>드라이브 전체 복제</h3>
+        <pre>:: Windows CMD / PowerShell
+diskclone-windows-amd64.exe --src "D:\" --dst "E:\HomeHDD.Backup"
+
+# Linux / macOS
+./diskclone-linux-amd64 --src /mnt/old_hdd --dst /mnt/new_hdd</pre>
+        <h3>특정 폴더 복제 + 임시/캐시 파일 제외</h3>
+        <pre>diskclone-windows-amd64.exe --src "D:\My Document\개인자료" --dst "E:\Backup\개인자료" --exclude "*.tmp,*.bak,node_modules"</pre>
+      </section>
+
+      <section id="u-json">
+        <h2>4. 여러 폴더를 한 번에 복제하기 (JSON 설정 파일)</h2>
+        <p>여러 소스/대상 폴더를 <code>jobs.json</code>에 등록해 한 번의 실행으로 순차 복제·검증하고 통합 리포트(<code>diskclone_batch_report.txt</code>)를 받을 수 있습니다.</p>
+        <h3>Step 1. 샘플 파일 생성</h3>
+        <pre>diskclone-windows-amd64.exe --init-config jobs.json</pre>
+        <div class="warn"><strong>Windows 경로 작성 주의:</strong> JSON 문법상 역슬래시(<code>\</code>)는 반드시 <code>\\</code>로 2번 적어야 합니다. Windows 메모장(UTF-8 BOM)으로 저장해도 정상 인식됩니다.</div>
+        <h3>Step 2. <code>jobs.json</code> 편집 예시</h3>
+        <pre>{
+  "defaults": {
+    "exclude": ["*.tmp", "node_modules"],
+    "skip_verify": false,
+    "retries": 5
+  },
+  "jobs": [
+    {
+      "name": "사진 백업",
+      "src": "D:\\Photos",
+      "dst": "E:\\Backup\\Photos",
+      "enabled": true
+    },
+    {
+      "name": "개인자료 백업",
+      "src": "D:\\My Document\\개인자료",
+      "dst": "E:\\Backup\\My Document\\개인자료",
+      "exclude": ["*.bak"],
+      "enabled": true
+    },
+    {
+      "name": "이번에 건너뛸 폴더",
+      "src": "D:\\Temp",
+      "dst": "E:\\Backup\\Temp",
+      "enabled": false
+    }
+  ]
+}</pre>
+        <h3>Step 3. 일괄 실행</h3>
+        <pre>:: 모든 활성 작업 복제 + SHA-256 검증
+diskclone-windows-amd64.exe --config jobs.json
+
+:: JSON 수정 없이 모든 활성 작업에 대해 SHA-256 검증만 일괄 실행
+diskclone-windows-amd64.exe --config jobs.json --verify-only</pre>
+      </section>
+
+      <section id="u-keys">
+        <h2>5. 실행 중 STOP ↔ START 키보드 제어</h2>
+        <table>
+          <thead><tr><th style="width:22%">단축키</th><th style="width:22%">기능</th><th>동작 설명</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>S</kbd> 또는 <kbd>Space</kbd></td><td><strong>STOP ↔ START 전환</strong></td><td>실행 중이면 일시정지, 일시정지 중이면 즉시 재개</td></tr>
+            <tr><td><kbd>P</kbd></td><td><strong>STOP (일시정지)</strong></td><td>현재 청크를 <code>fsync</code>·체크포인트 저장 후 디스크 I/O 완전 정지</td></tr>
+            <tr><td><kbd>R</kbd></td><td><strong>START (재개)</strong></td><td>정지했던 정확한 바이트 위치에서 이어서 복제</td></tr>
+            <tr><td><kbd>Q</kbd> 또는 <kbd>Ctrl+C</kbd></td><td><strong>안전 중단 및 종료</strong></td><td>체크포인트 및 스캔 캐시 저장 후 안전 종료 (재실행 시 이어쓰기)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="u-resume">
+        <h2>6. 갑작스러운 중단 후 이어쓰기 &amp; 스캔 캐시 재사용</h2>
+        <ul>
+          <li>정전·케이블 분리·재부팅·<code>Q</code> 중단 이후 <strong>동일한 소스/대상 경로로 재실행</strong>하면 처음부터 다시 복사하지 않습니다.</li>
+          <li>이전 스캔 결과 캐시(<code>scan_plan.json.gz</code>)를 1~2초 만에 불러와 스캔 시간을 생략하고, 완료된 파일은 건너뛰며 복사 중이던 파일은 중단 바이트부터 이어씁니다.</li>
+          <li>원본에 새 파일이 추가되어 목록을 처음부터 다시 읽으려면 <code>--rescan</code> 옵션을 추가하세요.</li>
+        </ul>
+      </section>
+
+      <section id="u-verify">
+        <h2>7. 복사 후 SHA-256 검증 결과 및 로그 확인</h2>
+        <div class="ok-box">[검증 완료 - 이상 없음] 소스와 대상 폴더가 100% 일치합니다. (총 1,520개 파일, 258.53 GB, SHA-256 전수 일치)</div>
+        <div class="err-box">[검증 경고 - 이상 발견!] 총 1건의 이상이 감지되었습니다. (누락:0, 크기불일치:0, SHA-256불일치:1, ...)</div>
+        <ul>
+          <li><strong>로그 파일</strong>: <code>&lt;대상폴더&gt;\diskclone.log</code> (전체 진행·재시도·오류 기록)</li>
+          <li><strong>검증 리포트</strong>: <code>&lt;대상폴더&gt;\diskclone_report.txt</code> (복제 및 SHA-256 상세 판정표)</li>
+          <li><strong>검증만 나중에 따로 실행</strong>: <code>diskclone-windows-amd64.exe --src "D:\" --dst "E:\HomeHDD.Backup" --verify-only</code></li>
+        </ul>
+      </section>
+
+      <section id="u-faq">
+        <h2>8. 자주 묻는 질문 (FAQ)</h2>
+        <div class="faq-item">
+          <div class="faq-q">Q. 복제 중 "대상 디스크 공간 부족" 메시지와 함께 일시정지(STOP)되었습니다.</div>
+          <p class="faq-a">A. 정상적인 안전 보호 동작입니다. 대상 디스크 공간을 확보한 뒤 키보드 <code>S</code>를 누르면 중단된 바이트부터 이어서 복제합니다.</p>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q. 복사는 100% 끝났는데 검증 단계에서 Q로 중단해도 파일이 안전한가요?</div>
+          <p class="faq-a">A. 네, 검증은 읽기 전용이므로 복사된 파일에는 전혀 영향이 없습니다. 나중에 <code>--verify-only</code>로 검증만 다시 실행하시면 됩니다.</p>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q. "잠금 파일이 남아 있습니다" 오류가 발생합니다.</div>
+          <p class="faq-a">A. 다른 창에서 실행 중이 아닌데 강제 종료로 잠금이 남았다면 <code>--force-unlock</code> 옵션을 붙여 실행하세요.</p>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q. 완료 후 대상 폴더의 <code>.diskclone_state</code> 폴더를 지워도 되나요?</div>
+          <p class="faq-a">A. 복제와 검증이 완전히 끝난 뒤에는 지워도 무방합니다. 추후 이어쓰기나 스캔 캐시 재사용이 필요하다면 유지하세요.</p>
+        </div>
+      </section>
+
+      <footer>DISKCLONE v1.3.0 User Manual — Offline-Ready Standalone HTML</footer>
+    </main>
+  </div>
+</body>
+</html>

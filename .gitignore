@@ -1,0 +1,17 @@
+# Build & release binaries (published via GitHub Releases)
+dist/
+release/
+
+# Runtime state, logs & reports
+.diskclone_state/
+*.diskclone.part
+diskclone.log
+diskclone_report.txt
+diskclone_batch_report.txt
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISKCLONE v1.3.0 — 운영자 매뉴얼</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #0b1220; --border: #334155;
+      --text: #e2e8f0; --muted: #94a3b8; --primary: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --purple: #a78bfa; --red: #f87171; --code-bg: #0b1120;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+        --text: #0f172a; --muted: #475569; --primary: #0284c7; --green: #059669;
+        --amber: #d97706; --purple: #7c3aed; --red: #dc2626; --code-bg: #f1f5f9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; max-width: 1260px; margin: 0 auto; gap: 24px; padding: 24px 20px 64px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+    aside { position: sticky; top: 20px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    aside h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; color: var(--muted); }
+    aside a { display: block; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
+    aside a:hover { background: var(--surface-2); color: var(--primary); }
+    .doc-links { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .doc-links a { font-size: 12.5px; color: var(--primary); }
+    header.hero { background: linear-gradient(135deg, rgba(167,139,250,0.16), rgba(56,189,248,0.14)); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .meta { margin: 0; color: var(--muted); font-size: 14px; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 26px; margin-bottom: 18px; }
+    h2 { margin: 0 0 14px; font-size: 19px; border-left: 4px solid var(--purple); padding-left: 12px; }
+    h3 { margin: 16px 0 8px; font-size: 15px; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: var(--primary); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; }
+    .rc { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-family: ui-monospace, monospace; font-size: 12px; }
+    .rc-0 { background: rgba(52,211,153,0.16); color: var(--green); }
+    .rc-1 { background: rgba(248,113,113,0.16); color: var(--red); }
+    .rc-2 { background: rgba(251,191,36,0.16); color: var(--amber); }
+    .rc-130 { background: rgba(56,189,248,0.16); color: var(--primary); }
+    .playbook { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .playbook h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--amber); }
+    .playbook p, .playbook li { margin: 4px 0; font-size: 13.5px; color: var(--muted); }
+    footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 24px; }
+    @media print { aside { display: none; } .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h3>운영자 매뉴얼 목차</h3>
+      <a href="#o-prereq">1. 배포별 사전 요구사항</a>
+      <a href="#o-setup">2. 로컬 설치·빌드 스크립트</a>
+      <a href="#o-auto">3. 자동화 &amp; 종료 코드</a>
+      <a href="#o-state">4. 내부 상태 파일 해부</a>
+      <a href="#o-tune">5. 워크로드별 성능 튜닝</a>
+      <a href="#o-playbook">6. 장애 대응 플레이북</a>
+      <a href="#o-schema">7. JSON 스키마 레퍼런스</a>
+      <div class="doc-links">
+        <h3>연계 문서</h3>
+        <a href="FINAL_DELIVERABLE.html">📄 최종 산출물 보고서</a>
+        <a href="USER_MANUAL.html">📘 사용자 매뉴얼</a>
+        <a href="TECH_STACK.html">⚙️ 기술 스택 문서</a>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <h1>🛠️ DISKCLONE 운영자 매뉴얼 (v1.3.0)</h1>
+        <p class="meta">시스템 관리자 및 개발자를 위한 로컬 배포, 빌드·검증, 정기 배치 자동화, 내부 상태 관리 및 장애 복구 가이드</p>
+      </header>
+
+      <section id="o-prereq">
+        <h2>1. 배포 방식별 사전 요구사항</h2>
+        <table>
+          <thead><tr><th style="width:28%">배포 방식</th><th style="width:24%">필수 설치 항목</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td><strong>실행파일 패키지 배포 (<code>dist/</code>)</strong></td><td><strong>없음 (0개)</strong></td><td>외부 런타임/DLL 불필요, 압축 해제 즉시 실행</td></tr>
+            <tr><td><strong>개발 소스 로컬 빌드 (<code>release/</code>)</strong></td><td><strong>Go 1.24 이상</strong></td><td><code>go.mod</code> 외부 의존성 0개 — 오프라인/폐쇄망 완벽 빌드</td></tr>
+            <tr><td><strong>선택 패키징/테스트 도구</strong></td><td><code>gcc</code>, <code>tar</code>, <code>sha256sum</code>, <code>python3</code></td><td>Linux <code>-race</code> 테스트 및 <code>build.sh</code> 크로스 패키징 시 사용</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="o-setup">
+        <h2>2. 로컬 배포 및 설치 스크립트 실행</h2>
+        <h3>Linux / macOS</h3>
+        <pre>tar -xzf diskclone-v1.3.0-source.tar.gz &amp;&amp; cd diskclone
+chmod +x scripts/setup_local_linux.sh
+
+# 1) 환경 점검 + 전체 테스트 + 크로스 빌드
+./scripts/setup_local_linux.sh
+
+# 2) Go 1.24 미설치 환경 자동 설치 + /usr/local/bin/diskclone 전역 등록
+./scripts/setup_local_linux.sh --install-go --install-bin</pre>
+        <h3>Windows (PowerShell / Batch)</h3>
+        <pre># 기본 점검 + 테스트 + dist\diskclone-windows-amd64.exe 빌드
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_local_windows.ps1
+
+# winget으로 Go 자동 설치 + 사용자 PATH 등록
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_local_windows.ps1 -InstallGo -AddToPath
+
+# 또는 탐색기에서 scripts\setup_local_windows.bat 더블클릭</pre>
+        <h3>배포 바이너리 무결성 대조</h3>
+        <pre># Linux
+cd dist &amp;&amp; sha256sum -c SHA256SUMS.txt
+
+# Windows PowerShell
+Get-FileHash .\dist\diskclone-windows-amd64.exe -Algorithm SHA256</pre>
+      </section>
+
+      <section id="o-auto">
+        <h2>3. 자동화 스케줄링 및 종료 코드 규약</h2>
+        <table>
+          <thead><tr><th style="width:14%">종료 코드</th><th style="width:30%">의미</th><th>운영 대응 정책</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rc rc-0">0</span></td><td>정상 완료 (SHA-256 100% 일치)</td><td>정상 종료 로그 기록</td></tr>
+            <tr><td><span class="rc rc-1">1</span></td><td>치명적 오류 (경로·공간·잠금·JSON 문법)</td><td>즉시 운영 알람 발송 및 환경 점검</td></tr>
+            <tr><td><span class="rc rc-2">2</span></td><td>이상 감지 (복제 실패 또는 SHA-256/누락/크기 불일치)</td><td><code>diskclone_report.txt</code> / <code>diskclone_batch_report.txt</code> 확인 후 재처리</td></tr>
+            <tr><td><span class="rc rc-130">130</span></td><td>시그널 중단 (<code>SIGINT</code>/<code>SIGTERM</code>/<code>Q</code>)</td><td>체크포인트·스캔 캐시 보존 — 다음 주기 자동 이어쓰기</td></tr>
+          </tbody>
+        </table>
+        <h3>Linux <code>cron</code> 스크립트 예시</h3>
+        <pre>#!/usr/bin/env bash
+/usr/local/bin/diskclone --config /opt/diskclone/jobs.json --no-tui --retries 8 --io-timeout 45
+RC=$?
+if [[ $RC -eq 2 ]]; then
+  echo "[WARN] 검증 이상 감지: /opt/diskclone/diskclone_batch_report.txt 확인" &gt;&amp;2
+elif [[ $RC -ne 0 &amp;&amp; $RC -ne 130 ]]; then
+  echo "[ERROR] 백업 실패 (RC=$RC)" &gt;&amp;2
+fi
+exit "$RC"</pre>
+        <h3>Windows 작업 스케줄러</h3>
+        <ul>
+          <li><strong>프로그램</strong>: <code>C:\Tools\diskclone\diskclone-windows-amd64.exe</code></li>
+          <li><strong>인수</strong>: <code>--config "C:\Tools\diskclone\jobs.json" --no-tui</code></li>
+          <li><strong>권한</strong>: "가장 높은 수준의 권한으로 실행" 체크 권장</li>
+        </ul>
+      </section>
+
+      <section id="o-state">
+        <h2>4. 내부 상태 파일 및 로그 해부</h2>
+        <table>
+          <thead><tr><th style="width:36%">경로</th><th style="width:16%">형식</th><th>역할</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;dst&gt;/diskclone.log</code></td><td>UTF-8 Append</td><td>세션별 타임스탬프 실시간 로그 (오류/경고/상태 즉시 <code>fsync</code>)</td></tr>
+            <tr><td><code>&lt;dst&gt;/diskclone_report.txt</code></td><td>Atomic Text</td><td>최근 단일 작업의 복제·SHA-256 상세 검증 리포트</td></tr>
+            <tr><td><code>&lt;cfg_dir&gt;/diskclone_batch_report.txt</code></td><td>Atomic Text</td><td>JSON 다중 작업 통합 실행 리포트</td></tr>
+            <tr><td><code>.diskclone_state/manifest.jsonl</code></td><td>JSONL WAL</td><td>완료 파일 기록 (배치 200건/2초 <code>fsync</code>, 손상 끝줄 무시)</td></tr>
+            <tr><td><code>.diskclone_state/inprogress.json</code></td><td>Atomic JSON</td><td>대용량 파일(≥16 MiB) 바이트 오프셋 + 꼬리 1 MiB SHA-256</td></tr>
+            <tr><td><code>.diskclone_state/job_state.json</code></td><td>Atomic JSON</td><td>세션 상태(<code>CLONING</code> / <code>INTERRUPTED</code> / <code>DONE</code>)</td></tr>
+            <tr><td><code>.diskclone_state/scan_plan.json.gz</code></td><td>Gzip JSON</td><td>스캔 결과 캐시 (중단 시 1~2초 재개, <code>DONE</code> 이후 자동 재스캔)</td></tr>
+            <tr><td><code>.diskclone_state/diskclone.lock</code></td><td>PID Lock</td><td>중복 실행 방지 잠금 (사망 PID 자동 회수, 강제 해제 <code>--force-unlock</code>)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="o-tune">
+        <h2>5. 워크로드별 성능 튜닝 파라미터</h2>
+        <table>
+          <thead><tr><th style="width:28%">운영 시나리오</th><th style="width:34%">권장 옵션</th><th>효과</th></tr></thead>
+          <tbody>
+            <tr><td>일반 기계식 HDD-to-HDD</td><td><code>--chunk-mb 4 --sync-mb 16</code> (기본)</td><td>헤드 스래싱 최소화 + 소용량 파일 WAL 배치 플러시</td></tr>
+            <tr><td>노후 HDD / 배드섹터 구출</td><td><code>--io-timeout 60 --retries 10</code></td><td>응답 지연 허용 확대 및 핸들 재연결 재시도 강화</td></tr>
+            <tr><td>초대용량 단일 파일(VM·DB)</td><td><code>--chunk-mb 8 --sync-mb 32</code></td><td>체크포인트 <code>fsync</code> 빈도 감소로 순차 대역폭 극대화</td></tr>
+            <tr><td>업무시간 복사 / 야간 검증 분리</td><td>1차 <code>--skip-verify</code> → 2차 <code>--verify-only</code></td><td>복사 완료 시간 단축 + 유휴 시간 SHA-256 전수 검증</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="o-playbook">
+        <h2>6. 장애 대응 플레이북 (Incident Playbooks)</h2>
+        <div class="playbook">
+          <h4>Playbook 1. 잠금 파일 충돌 (diskclone.lock)</h4>
+          <p>실제 실행 중인 <code>diskclone</code> 프로세스가 없는지 확인한 뒤 <code>--force-unlock</code> 옵션으로 재실행합니다.</p>
+        </div>
+        <div class="playbook">
+          <h4>Playbook 2. 복사 중 대상 디스크 용량 부족 (ENOSPC)</h4>
+          <p>자동으로 <code>STOPPED</code> 상태로 전환됩니다. 대상 디스크 공간을 확보한 뒤 대화형이면 <code>S</code> 키로 재개, 배치 모드면 <code>Q</code> 종료 후 재실행하세요.</p>
+        </div>
+        <div class="playbook">
+          <h4>Playbook 3. SHA-256 해시 불일치 발생 (종료 코드 2)</h4>
+          <p><code>diskclone_report.txt</code>에서 불일치 파일 목록 확인 → 원본 파일 사용 중 여부 점검 → 대상의 손상 파일 삭제 후 동일 명령 재실행. 반복 시 디스크 SMART(<code>smartctl</code> / CrystalDiskInfo) 및 케이블 불량 점검.</p>
+        </div>
+        <div class="playbook">
+          <h4>Playbook 4. 스캔 캐시 갱신 및 상태 초기화</h4>
+          <p>원본 변경을 즉시 반영하려면 <code>--rescan</code> 사용. 상태 완전 초기화가 필요하면 <code>&lt;dst&gt;/.diskclone_state</code> 폴더 삭제 후 재실행.</p>
+        </div>
+      </section>
+
+      <section id="o-schema">
+        <h2>7. JSON 설정 스키마 및 우선순위</h2>
+        <p>우선순위: <strong>기본값 &lt; <code>defaults</code> &lt; <code>jobs[i]</code> 개별 설정 &lt; CLI 명시 플래그</strong> (예: <code>--config jobs.json --verify-only</code>)</p>
+        <pre>{
+  "defaults": {
+    "verify_only": false, "skip_verify": false, "rescan": false, "reuse_scan": false,
+    "chunk_mb": 4, "sync_mb": 16, "retries": 5, "io_timeout_sec": 30,
+    "continue_on_error": true, "include_system": false,
+    "exclude": ["*.tmp", "node_modules"], "force_unlock": false, "skip_space_check": false
+  },
+  "jobs": [
+    { "name": "작업 이름", "src": "D:\\Source", "dst": "E:\\Target", "enabled": true }
+  ]
+}</pre>
+      </section>
+
+      <footer>DISKCLONE v1.3.0 Operator Manual — Offline-Ready Standalone HTML</footer>
+    </main>
+  </div>
+</body>
+</html>
